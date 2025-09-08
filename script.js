@@ -1,9 +1,9 @@
-const jogadorasIniciais = [
+const inicial = [
   {
     nome: "Andressa Alves",
     posicao: "Meio-campo",
     clube: "Corinthians",
-    foto: "https://example.com/andressa.jpg",
+    foto: document.getElementById("imagem").innerHTML = '<img src="/img/andressa.jpg"',
     gols: 15,
     assistencias: 10,
     jogos: 28,
@@ -13,7 +13,7 @@ const jogadorasIniciais = [
     nome: "Dayana Rodríguez",
     posicao: "Meio-campo",
     clube: "Corinthians",
-    foto: "https://example.com/dayana.jpg",
+    foto: "",
     gols: 5,
     assistencias: 12,
     jogos: 30,
@@ -23,7 +23,7 @@ const jogadorasIniciais = [
     nome: "Mariza",
     posicao: "Zagueira",
     clube: "Corinthians",
-    foto: "https://example.com/mariza.jpg",
+    foto: "",
     gols: 2,
     assistencias: 1,
     jogos: 32,
@@ -33,7 +33,7 @@ const jogadorasIniciais = [
     nome: "Thaís Regina",
     posicao: "Zagueira",
     clube: "Corinthians",
-    foto: "https://example.com/thais.jpg",
+    foto: "",
     gols: 1,
     assistencias: 2,
     jogos: 25,
@@ -43,7 +43,7 @@ const jogadorasIniciais = [
     nome: "Letícia Teles",
     posicao: "Zagueira",
     clube: "Corinthians",
-    foto: "https://example.com/leticia.jpg",
+    foto: "",
     gols: 0,
     assistencias: 0,
     jogos: 18,
@@ -52,90 +52,85 @@ const jogadorasIniciais = [
 ];
 
 if (!localStorage.getItem("jogadoras")) {
-  localStorage.setItem("jogadoras", JSON.stringify(jogadorasIniciais));
+  localStorage.setItem("jogadoras", JSON.stringify(inicial));
 }
 
 function getJogadoras() {
-  return JSON.parse(localStorage.getItem("jogadoras"));
+  return JSON.parse(localStorage.getItem("jogadoras")) || [];
 }
 
-function salvarJogadoras(lista) {
-  localStorage.setItem("jogadoras", JSON.stringify(lista));
+function setJogadoras(jogadoras) {
+  localStorage.setItem("jogadoras", JSON.stringify(jogadoras));
 }
 
-function renderizarJogadoras() {
-  const container = document.getElementById("cardsContainer");
+function renderJogadoras() {
+  const container = document.getElementById("jogadoras");
   container.innerHTML = "";
-  const jogadoras = getJogadoras();
-  jogadoras.forEach((jogadora, index) => {
+  getJogadoras().forEach((jogadora, index) => {
     const card = document.createElement("div");
-    card.classList.add("card");
+    card.className = "card";
     card.innerHTML = `
       <img src="${jogadora.foto}" alt="${jogadora.nome}">
       <h3>${jogadora.nome}</h3>
-      <p><b>Posição:</b> ${jogadora.posicao}</p>
-      <p><b>Clube:</b> ${jogadora.clube}</p>
-      <p>⚽ Gols: ${jogadora.gols} | 🎯 Assistências: ${jogadora.assistencias} | 🏟 Jogos: ${jogadora.jogos}</p>
-      <div class="acoes">
-        <button class="btn btn-favorito">${jogadora.favorita ? "★" : "☆"}</button>
-        <button class="btn btn-editar">✏️</button>
-        <button class="btn btn-excluir">🗑️</button>
+      <p>${jogadora.posicao} - ${jogadora.clube}</p>
+      <p>Gols: ${jogadora.gols} | Assistências: ${jogadora.assistencias} | Jogos: ${jogadora.jogos}</p>
+      <div class="botoes">
+        <button onclick="editarJogadora(${index})">✏️</button>
+        <button onclick="removerJogadora(${index})">🗑️</button>
+        <button onclick="favoritarJogadora(${index})">${jogadora.favorita ? "⭐" : "☆"}</button>
       </div>
     `;
-    card.querySelector(".btn-favorito").addEventListener("click", () => {
-      jogadora.favorita = !jogadora.favorita;
-      salvarJogadoras(jogadoras);
-      renderizarJogadoras();
-    });
-    card.querySelector(".btn-excluir").addEventListener("click", () => {
-      if (confirm("Deseja excluir esta jogadora?")) {
-        jogadoras.splice(index, 1);
-        salvarJogadoras(jogadoras);
-        alert("Jogadora removida com sucesso!");
-        renderizarJogadoras();
-      }
-    });
-    card.querySelector(".btn-editar").addEventListener("click", () => {
-      const novoNome = prompt("Novo nome:", jogadora.nome);
-      if (novoNome) jogadora.nome = novoNome;
-      const novaPosicao = prompt("Nova posição:", jogadora.posicao);
-      if (novaPosicao) jogadora.posicao = novaPosicao;
-      const novoClube = prompt("Novo clube:", jogadora.clube);
-      if (novoClube) jogadora.clube = novoClube;
-      const novosGols = prompt("Gols:", jogadora.gols);
-      if (novosGols !== null) jogadora.gols = Number(novosGols);
-      const novasAssist = prompt("Assistências:", jogadora.assistencias);
-      if (novasAssist !== null) jogadora.assistencias = Number(novasAssist);
-      const novosJogos = prompt("Jogos:", jogadora.jogos);
-      if (novosJogos !== null) jogadora.jogos = Number(novosJogos);
-      const novaFoto = prompt("URL da nova foto:", jogadora.foto);
-      if (novaFoto) jogadora.foto = novaFoto;
-      salvarJogadoras(jogadoras);
-      alert("Jogadora editada com sucesso!");
-      renderizarJogadoras();
-    });
     container.appendChild(card);
   });
 }
 
-document.getElementById("formJogadora").addEventListener("submit", (e) => {
+function adicionarJogadora(e) {
   e.preventDefault();
-  const jogadoras = getJogadoras();
-  const novaJogadora = {
-    nome: document.getElementById("nome").value,
-    posicao: document.getElementById("posicao").value,
-    clube: document.getElementById("clube").value,
-    gols: Number(document.getElementById("gols").value),
-    assistencias: Number(document.getElementById("assistencias").value),
-    jogos: Number(document.getElementById("jogos").value),
-    foto: document.getElementById("foto").value,
-    favorita: false
-  };
-  jogadoras.push(novaJogadora);
-  salvarJogadoras(jogadoras);
-  alert("Jogadora adicionada com sucesso!");
-  e.target.reset();
-  renderizarJogadoras();
-});
+  const nome = document.getElementById("nome").value.trim();
+  const posicao = document.getElementById("posicao").value.trim();
+  const clube = document.getElementById("clube").value.trim();
+  const foto = document.getElementById("foto").value.trim();
 
-renderizarJogadoras();
+  if (!nome || !posicao || !clube || !foto) return;
+
+  const jogadoras = getJogadoras();
+  jogadoras.push({ nome, posicao, clube, foto, gols: 0, assistencias: 0, jogos: 0, favorita: false });
+  setJogadoras(jogadoras);
+  renderJogadoras();
+  document.getElementById("form-jogadora").reset();
+  alert("Jogadora adicionada com sucesso!");
+}
+
+function editarJogadora(index) {
+  const jogadoras = getJogadoras();
+  const j = jogadoras[index];
+  const novoNome = prompt("Nome:", j.nome);
+  const novaPosicao = prompt("Posição:", j.posicao);
+  const novoClube = prompt("Clube:", j.clube);
+  const novaFoto = prompt("URL da Foto:", j.foto);
+  if (novoNome && novaPosicao && novoClube && novaFoto) {
+    jogadoras[index] = { ...j, nome: novoNome, posicao: novaPosicao, clube: novoClube, foto: novaFoto };
+    setJogadoras(jogadoras);
+    renderJogadoras();
+    alert("Jogadora editada com sucesso!");
+  }
+}
+
+function removerJogadora(index) {
+  const jogadoras = getJogadoras();
+  jogadoras.splice(index, 1);
+  setJogadoras(jogadoras);
+  renderJogadoras();
+  alert("Jogadora removida com sucesso!");
+}
+
+function favoritarJogadora(index) {
+  const jogadoras = getJogadoras();
+  jogadoras[index].favorita = !jogadoras[index].favorita;
+  setJogadoras(jogadoras);
+  renderJogadoras();
+}
+
+document.getElementById("form-jogadora").addEventListener("submit", adicionarJogadora);
+
+renderJogadoras();
